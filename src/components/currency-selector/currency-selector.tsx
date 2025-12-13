@@ -1,25 +1,34 @@
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, type JSX } from "react";
 import { Select } from "antd";
-import { getCurrencies } from "../../api/currency";
-
-type Currencies = {
-  value: string;
-  label: string;
-};
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import {
+  fetchCurrencies,
+  setBaseCurrency,
+} from "../../features/currency/currencySlice";
 
 const CurrencySelector = (): JSX.Element => {
-  const [options, setOptions] = useState<Currencies[]>([]);
+  const dispatch = useAppDispatch();
+  const { baseCurrency, currencies, loading } = useAppSelector(
+    (state) => state.currency
+  );
 
   useEffect(() => {
-    getCurrencies().then(({ data }) => {
-      const opt = Object.keys(data).map((item) => ({
-        value: item,
-        label: item,
-      }));
-      setOptions(opt);
-    });
-  }, []);
-  return <Select defaultValue="USD" style={{ width: 220 }} options={options} />;
+    dispatch(fetchCurrencies());
+  }, [dispatch]);
+
+  const handleChange = (newValue: string) => {
+    dispatch(setBaseCurrency(newValue));
+  };
+
+  return (
+    <Select
+      value={baseCurrency}
+      onChange={handleChange}
+      loading={loading}
+      style={{ width: 220 }}
+      options={currencies}
+    />
+  );
 };
 
 export default CurrencySelector;
