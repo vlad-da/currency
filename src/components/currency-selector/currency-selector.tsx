@@ -5,6 +5,7 @@ import {
   fetchCurrencies,
   setBaseCurrency,
 } from "../../features/currency/currencySlice";
+import "./selector.scss";
 
 const CurrencySelector = (): JSX.Element => {
   const dispatch = useAppDispatch();
@@ -22,6 +23,7 @@ const CurrencySelector = (): JSX.Element => {
 
   return (
     <Select
+      className="select"
       value={baseCurrency}
       onChange={handleChange}
       loading={loading}

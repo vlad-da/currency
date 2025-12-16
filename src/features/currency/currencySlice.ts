@@ -41,10 +41,12 @@ export const fetchCurrency = createAsyncThunk(
   "currency/fetchCurrency",
   async (cur: string) => {
     const response = await getCurrency(cur);
-    return Object.entries(response.data.rates).map(([code, rate]) => ({
-      currency: code,
-      rate: rate as number,
-    }));
+    return Object.entries(response.data.rates)
+      .slice(0, 7)
+      .map(([code, rate]) => ({
+        currency: code,
+        rate: rate as number,
+      }));
   }
 );
 

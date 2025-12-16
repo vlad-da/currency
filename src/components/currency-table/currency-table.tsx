@@ -1,21 +1,21 @@
 import { useEffect } from "react";
 import { Table } from "antd";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { fetchCurrency } from "../../features/currency/currencySlice";
+import {
+  fetchCurrency,
+  type CurrencyRate,
+} from "../../features/currency/currencySlice";
+import type { Row } from "../../types";
 
 interface Props {
   currency: string;
+  middleCount: number;
+  rates: CurrencyRate[];
 }
 
-interface Row {
-  key: string;
-  currency: string;
-  rate: number;
-}
-
-const CurrencyTable = ({ currency }: Props) => {
+const CurrencyTable = ({ currency, middleCount, rates }: Props) => {
   const dispatch = useAppDispatch();
-  const { rates, loading } = useAppSelector((state) => state.currency);
+  const { loading } = useAppSelector((state) => state.currency);
 
   useEffect(() => {
     dispatch(fetchCurrency(currency));
@@ -30,10 +30,31 @@ const CurrencyTable = ({ currency }: Props) => {
     .sort((a: Row, b: Row) => b.rate - a.rate);
 
   const columns = [
-    { title: "Валюта", dataIndex: "currency" },
+    {
+      title: "Валюта",
+      dataIndex: "currency",
+      render: (value: string, record: Row) => (
+        <span
+          style={{
+            color: record.rate > middleCount ? "red" : "black",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
     {
       title: "Курс",
       dataIndex: "rate",
+      render: (value: number) => (
+        <span
+          style={{
+            color: value > middleCount ? "red" : "black",
+          }}
+        >
+          {value.toFixed(4)}
+        </span>
+      ),
     },
   ];
 

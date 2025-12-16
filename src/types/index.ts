@@ -14,6 +14,11 @@ export interface ChartDataItem {
   rate: number;
 }
 
+export interface CurrencyRate {
+  currency: string;
+  rate: number;
+}
+
 export interface Row {
   key: string;
   currency: string;

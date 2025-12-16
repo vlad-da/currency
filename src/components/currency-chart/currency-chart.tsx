@@ -6,17 +6,25 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  ReferenceLine,
+  Cell,
 } from "recharts";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { fetchCurrency } from "../../features/currency/currencySlice";
+import {
+  fetchCurrency,
+  setBaseCurrency,
+  type CurrencyRate,
+} from "../../features/currency/currencySlice";
 
 interface Props {
   currency: string;
+  middleCount: number;
+  rates: CurrencyRate[];
 }
 
-const CurrencyChart = ({ currency }: Props) => {
+const CurrencyChart = ({ currency, middleCount, rates }: Props) => {
   const dispatch = useAppDispatch();
-  const { rates, loading } = useAppSelector((state) => state.currency);
+  const { loading } = useAppSelector((state) => state.currency);
 
   useEffect(() => {
     dispatch(fetchCurrency(currency));
@@ -27,6 +35,12 @@ const CurrencyChart = ({ currency }: Props) => {
     amount: rate.rate,
   }));
 
+  const changeCurrency = (data: string) => {
+    if (data) {
+      dispatch(setBaseCurrency(data));
+    }
+  };
+
   if (loading) return <div>Loading...</div>;
 
   return (
@@ -36,7 +50,20 @@ const CurrencyChart = ({ currency }: Props) => {
           <XAxis dataKey="currency" />
           <YAxis />
           <Tooltip />
-          <Bar type="monotone" dataKey="amount" fill="green" />
+          <ReferenceLine
+            y={middleCount}
+            stroke="black"
+            label={middleCount.toFixed(2)}
+          />
+          <Bar type="monotone" dataKey="amount" radius={[4, 4, 0, 0]}>
+            {data.map((entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                fill={entry.amount > middleCount ? "red" : "green"}
+                onClick={() => changeCurrency(entry.currency)}
+              />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
